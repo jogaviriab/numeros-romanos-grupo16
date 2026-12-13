@@ -192,9 +192,9 @@ curl -X POST http://127.0.0.1:8000/api/v1/conversiones/romano-a-entero/ \
 ```
 Found 73 test(s).
 System check identified no issues (0 silenced).
-......................................sssssssssss......................
+.........................................................................
 ----------------------------------------------------------------------
-Ran 73 tests in 7.0s
+Ran 73 tests in 6.993s
 
 OK
 ```
