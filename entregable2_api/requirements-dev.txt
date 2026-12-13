@@ -1,0 +1,5 @@
+# Dependencias adicionales para ejecutar las pruebas de interfaz (Sesión 10).
+# Sin ellas, las 11 pruebas de Selenium se omiten y el resto de la suite corre igual.
+-r requirements.txt
+
+selenium>=4.6

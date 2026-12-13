@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Números romanos — Grupo 16</title>
+  <meta name="description" content="Convierte enteros del 1 al 3999 a números romanos y al contrario.">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --fondo: #ffffff; --texto: #16202c; --suave: #5b6672;
+      --borde: #d6dce3; --panel: #f6f8fa;
+      --acento: #2e6fac; --error: #b3261e; --ok: #1b5e20;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fondo: #12171d; --texto: #e7edf3; --suave: #9aa6b2;
+        --borde: #2b343d; --panel: #1a2029;
+        --acento: #6aa9e0; --error: #ff8a80; --ok: #7fd18a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 2rem 1rem 4rem; background: var(--fondo); color: var(--texto);
+      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; line-height: 1.55;
+    }
+    main { max-width: 44rem; margin: 0 auto; }
+    header { border-bottom: 1px solid var(--borde); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+    h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
+    h2 { font-size: 1.15rem; margin: 0 0 .75rem; }
+    .lead { margin: 0; color: var(--suave); }
+    .panel { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 1.25rem; }
+    [hidden] { display: none !important; }
+    label { display: block; font-weight: 600; margin-bottom: .35rem; }
+    input[type=text] {
+      padding: .55rem .7rem; font-size: 1rem; width: 100%; max-width: 16rem;
+      border: 1px solid var(--borde); border-radius: 6px; background: var(--fondo); color: var(--texto);
+    }
+    button {
+      padding: .55rem 1rem; font-size: 1rem; border-radius: 6px; cursor: pointer;
+      border: 1px solid var(--acento); background: var(--acento); color: #fff;
+    }
+    button.secundario { background: transparent; color: var(--acento); }
+    .opciones { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .5rem; }
+    .opciones button { width: 100%; text-align: left; background: var(--fondo); color: var(--texto); border-color: var(--borde); }
+    .opciones button:hover { border-color: var(--acento); }
+    .fila { display: flex; gap: .5rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 1rem; }
+    .resultado { font-size: 1.35rem; font-weight: 700; margin: .5rem 0 .25rem; min-height: 1.6rem; word-break: break-all; }
+    .resultado.exito { color: var(--ok); }
+    .resultado.error { color: var(--error); font-size: 1rem; font-weight: 600; }
+    .detalle { color: var(--suave); min-height: 1.4rem; }
+    .regla { font-size: .85rem; color: var(--suave); }
+    table { border-collapse: collapse; width: 100%; max-width: 22rem; }
+    th, td { border: 1px solid var(--borde); padding: .35rem .75rem; text-align: left; }
+    th { background: var(--fondo); }
+    footer { margin-top: 1.5rem; color: var(--suave); font-size: .9rem; }
+    footer a { color: var(--acento); }
+  </style>
+</head>
+<body>
+<main id="app" data-pantalla="menu">
+  <header>
+    <h1>Números romanos</h1>
+    <p class="lead">Convierte números enteros del 1 al 3999 a números romanos y números romanos a enteros. Grupo 16.</p>
+  </header>
+
+  <!-- RF-01: bienvenida y menú principal -->
+  <section class="panel" id="pantalla-menu">
+    <h2 id="bienvenida">Cargando el menú…</h2>
+    <ul class="opciones" id="opciones"></ul>
+
+    <!-- RF-02: también se puede escribir el número de la opción, como en la consola -->
+    <form class="fila" id="formulario-opcion">
+      <div>
+        <label for="entrada-opcion">O escriba el número de la opción</label>
+        <input id="entrada-opcion" name="opcion" type="text" autocomplete="off" placeholder="1">
+      </div>
+      <button id="boton-opcion" type="submit">Elegir</button>
+    </form>
+    <p class="resultado error" id="error-opcion" data-estado="vacio"></p>
+  </section>
+
+  <!-- RF-03 a RF-05 y RF-13 -->
+  <section class="panel" id="pantalla-entero" hidden>
+    <h2>1) De entero a romano</h2>
+    <form class="fila" id="formulario-entero">
+      <div>
+        <label for="entrada-entero">Número entero (1 a 3999)</label>
+        <input id="entrada-entero" name="numero" type="text" autocomplete="off" placeholder="1990">
+      </div>
+      <button id="boton-entero" type="submit">Convertir</button>
+    </form>
+    <p class="resultado" id="resultado-entero" data-estado="vacio"></p>
+    <p class="detalle" id="desglose-entero"></p>
+    <p class="regla" id="regla-entero"></p>
+  </section>
+
+  <!-- RF-06 a RF-13 -->
+  <section class="panel" id="pantalla-romano" hidden>
+    <h2>2) De romano a entero</h2>
+    <form class="fila" id="formulario-romano">
+      <div>
+        <label for="entrada-romano">Número romano</label>
+        <input id="entrada-romano" name="romano" type="text" autocomplete="off" placeholder="MCMXC">
+      </div>
+      <button id="boton-romano" type="submit">Convertir</button>
+    </form>
+    <p class="resultado" id="resultado-romano" data-estado="vacio"></p>
+    <p class="detalle" id="desglose-romano"></p>
+    <p class="regla" id="regla-romano"></p>
+  </section>
+
+  <!-- RF-14 -->
+  <section class="panel" id="pantalla-simbolos" hidden>
+    <h2>3) Los símbolos</h2>
+    <div id="tabla-simbolos"></div>
+  </section>
+
+  <!-- RF-16 -->
+  <section class="panel" id="pantalla-salida" hidden>
+    <h2>4) Salir</h2>
+    <p class="resultado exito" id="despedida"></p>
+  </section>
+
+  <!-- RF-15: volver al menú principal después de cada opción -->
+  <p style="margin-top:1rem">
+    <button class="secundario" id="boton-volver" type="button" hidden>← Volver al menú principal</button>
+  </p>
+
+  <footer>
+    Conversiones realizadas en esta sesión: <strong id="contador-conversiones">0</strong>.
+    Esta página consume la API en <a href="/api/v1/menu/">/api/v1/</a>.
+  </footer>
+</main>
+
+<script>
+const BASE = "/api/v1";
+const app = document.getElementById("app");
+const PANTALLAS = {
+  menu: "pantalla-menu",
+  entero_a_romano: "pantalla-entero",
+  romano_a_entero: "pantalla-romano",
+  ver_simbolos: "pantalla-simbolos",
+  salir: "pantalla-salida",
+};
+
+function $(id) { return document.getElementById(id); }
+
+async function pedir(ruta, cuerpo) {
+  const opciones = cuerpo === undefined
+    ? {method: "POST"}
+    : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(cuerpo)};
+  const respuesta = await fetch(BASE + ruta, opciones);
+  return {estado: respuesta.status, cuerpo: await respuesta.json()};
+}
+
+async function obtener(ruta) {
+  const respuesta = await fetch(BASE + ruta);
+  return {estado: respuesta.status, cuerpo: await respuesta.json()};
+}
+
+function mostrar(pantalla) {
+  app.dataset.pantalla = pantalla;
+  for (const [nombre, id] of Object.entries(PANTALLAS)) {
+    $(id).hidden = nombre !== pantalla;
+  }
+  $("boton-volver").hidden = (pantalla === "menu" || pantalla === "salir");
+}
+
+function limpiar(idResultado, idDetalle, idRegla) {
+  const salida = $(idResultado);
+  salida.textContent = "";
+  salida.className = "resultado";
+  salida.dataset.estado = "vacio";
+  delete salida.dataset.codigo;
+  delete salida.dataset.regla;
+  if (idDetalle) $(idDetalle).textContent = "";
+  if (idRegla) $(idRegla).textContent = "";
+}
+
+function pintar(respuesta, campo, idResultado, idDetalle, idRegla) {
+  const salida = $(idResultado);
+  if (respuesta.cuerpo.ok) {
+    const datos = respuesta.cuerpo.datos;
+    salida.textContent = datos[campo];
+    salida.className = "resultado exito";
+    salida.dataset.estado = "ok";
+    $(idDetalle).textContent = "Desglose: " + datos.desglose_texto;
+    $(idRegla).textContent = "";
+    $("contador-conversiones").textContent = datos.conversiones;
+  } else {
+    const error = respuesta.cuerpo.error;
+    salida.textContent = error.mensaje;
+    salida.className = "resultado error";
+    salida.dataset.estado = "error";
+    salida.dataset.codigo = error.codigo;
+    salida.dataset.regla = error.regla;
+    $(idDetalle).textContent = "";
+    $(idRegla).textContent = "Regla que no se cumple: " + error.regla + " (" + error.codigo + ")";
+  }
+}
+
+// ---------------------------------------------------------------- RF-01 ----
+async function cargarMenu() {
+  const {cuerpo} = await obtener("/menu/");
+  $("bienvenida").textContent = cuerpo.datos.bienvenida;
+  const lista = $("opciones");
+  lista.innerHTML = "";
+  for (const opcion of cuerpo.datos.opciones) {
+    const item = document.createElement("li");
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.id = "boton-opcion-" + opcion.opcion;
+    boton.dataset.accion = opcion.accion;
+    boton.textContent = opcion.opcion + ") " + opcion.texto;
+    boton.addEventListener("click", () => elegir(opcion.opcion));
+    item.appendChild(boton);
+    lista.appendChild(item);
+  }
+}
+
+// ------------------------------------------------- RF-02, RF-15 y RF-16 ----
+async function elegir(opcion) {
+  const {cuerpo} = await pedir("/menu/", {opcion: opcion});
+  const error = $("error-opcion");
+  if (!cuerpo.ok) {
+    error.textContent = cuerpo.error.mensaje;      // RF-02: se vuelve a pedir
+    error.dataset.estado = "error";
+    error.dataset.codigo = cuerpo.error.codigo;
+    $("entrada-opcion").focus();
+    return;
+  }
+  error.textContent = "";
+  error.dataset.estado = "vacio";
+  $("entrada-opcion").value = "";
+
+  if (cuerpo.datos.accion === "salir") return salir();
+  if (cuerpo.datos.accion === "ver_simbolos") await cargarSimbolos();
+  mostrar(cuerpo.datos.accion);
+}
+
+$("formulario-opcion").addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  elegir($("entrada-opcion").value);
+});
+
+$("boton-volver").addEventListener("click", () => mostrar("menu"));   // RF-15
+
+// ------------------------------------------------ RF-03 a RF-05, RF-13 ----
+$("formulario-entero").addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  const respuesta = await pedir("/conversiones/entero-a-romano/", {numero: $("entrada-entero").value});
+  pintar(respuesta, "romano", "resultado-entero", "desglose-entero", "regla-entero");
+});
+
+// ------------------------------------------------ RF-06 a RF-13 -----------
+$("formulario-romano").addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  const respuesta = await pedir("/conversiones/romano-a-entero/", {romano: $("entrada-romano").value});
+  pintar(respuesta, "entero", "resultado-romano", "desglose-romano", "regla-romano");
+});
+
+// ---------------------------------------------------------------- RF-14 ----
+async function cargarSimbolos() {
+  const {cuerpo} = await obtener("/simbolos/");
+  const fila = (s) => `<tr><td>${s.simbolo}</td><td>${s.valor}</td></tr>`;
+  $("tabla-simbolos").innerHTML =
+    `<table id="simbolos">
+       <thead><tr><th>Símbolo</th><th>Valor</th></tr></thead>
+       <tbody>
+         ${cuerpo.datos.simbolos.map(fila).join("")}
+         ${cuerpo.datos.sustractivas.map(fila).join("")}
+       </tbody>
+     </table>
+     <p class="regla">Siete símbolos y seis formas sustractivas. Rango permitido:
+       ${cuerpo.datos.rango.minimo} a ${cuerpo.datos.rango.maximo}.</p>`;
+}
+
+// ---------------------------------------------------------------- RF-16 ----
+async function salir() {
+  const {cuerpo} = await pedir("/sesion/salir/");
+  $("despedida").textContent = cuerpo.datos.despedida;
+  $("contador-conversiones").textContent = "0";
+  limpiar("resultado-entero", "desglose-entero", "regla-entero");
+  limpiar("resultado-romano", "desglose-romano", "regla-romano");
+  mostrar("salir");
+}
+
+// ------------------------------------------------------------- arranque ----
+(async function iniciar() {
+  await cargarMenu();
+  const {cuerpo} = await obtener("/sesion/");
+  $("contador-conversiones").textContent = cuerpo.datos.conversiones;
+  mostrar("menu");
+  app.dataset.listo = "si";     // las pruebas con Selenium esperan esta marca
+})();
+</script>
+</body>
+</html>

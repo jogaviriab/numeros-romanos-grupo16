@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Django
+db.sqlite3
+staticfiles/
+*.log
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Material del curso: es del profesor, no se republica en un repositorio público.
+# Para incluirlo, borre estas tres líneas.
+sesion07/
+sesion10/
+*.pdf

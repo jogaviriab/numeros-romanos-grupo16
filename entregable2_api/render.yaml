@@ -1,0 +1,23 @@
+# Despliegue en Render (https://render.com) con el plan gratuito.
+# Render lee este archivo si se crea el servicio con "Blueprint".
+# Ver DESPLIEGUE.md para los pasos completos.
+
+services:
+  - type: web
+    name: numeros-romanos-grupo16
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: entregable2_api
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --log-file -
+    healthCheckPath: /api/v1/salud/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true          # Render genera una clave aleatoria
+      # RENDER_EXTERNAL_HOSTNAME lo publica Render y settings.py lo añade solo
+      # a ALLOWED_HOSTS, así que no hace falta declarar el dominio aquí.

@@ -1,0 +1,11 @@
+# Entregable #2 - API Números romanos (Grupo 16)
+# Dependencias para ejecutar la aplicación.
+
+Django>=4.2,<5.0
+
+# Servidor WSGI para el despliegue en Linux (Render, Railway, Fly, Docker...).
+# En Windows no se ejecuta: en local use `python manage.py runserver`.
+gunicorn>=21.2 ; sys_platform != "win32"
+
+# Servidor WSGI alternativo que sí funciona en Windows (ver DESPLIEGUE.md).
+waitress>=3.0 ; sys_platform == "win32"
