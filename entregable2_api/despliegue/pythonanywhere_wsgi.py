@@ -25,11 +25,11 @@ import os
 import sys
 
 # --------------------------------------------------------------------------- #
-# CAMBIAR 1: su nombre de usuario y el nombre de la carpeta del repositorio.
+# CAMBIAR 1: su nombre de usuario de PythonAnywhere.
 # La ruta debe terminar en «entregable2_api», que es donde está manage.py.
 # --------------------------------------------------------------------------- #
-USUARIO = "SU_USUARIO"
-REPOSITORIO = "Proyecto_Testing"
+USUARIO = "SU_USUARIO_DE_PYTHONANYWHERE"
+REPOSITORIO = "numeros-romanos-grupo16"
 
 RUTA_PROYECTO = f"/home/{USUARIO}/{REPOSITORIO}/entregable2_api"
 

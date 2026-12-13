@@ -76,8 +76,8 @@ Cree una cuenta gratuita en <https://www.pythonanywhere.com> y abra una
 **Bash console** (pestaña *Consoles* → *Bash*).
 
 ```bash
-git clone <url-del-repositorio>
-cd <repositorio>/entregable2_api
+git clone https://github.com/jogaviriab/numeros-romanos-grupo16.git
+cd numeros-romanos-grupo16/entregable2_api
 
 mkvirtualenv --python=/usr/bin/python3.10 romanos
 pip install -r requirements.txt
@@ -91,7 +91,7 @@ Anote las dos rutas que necesitará enseguida:
 
 | Qué | Valor |
 |---|---|
-| Carpeta del proyecto | `/home/<usuario>/<repositorio>/entregable2_api` |
+| Carpeta del proyecto | `/home/<usuario>/numeros-romanos-grupo16/entregable2_api` |
 | Entorno virtual | `/home/<usuario>/.virtualenvs/romanos` |
 
 > La carpeta del proyecto termina en **`entregable2_api`**, que es donde está
@@ -114,7 +114,7 @@ Pestaña **Web** → *Add a new web app* → *Next* → **Manual configuration**
 
 Luego, en la misma pestaña:
 
-- **Source code:** `/home/<usuario>/<repositorio>/entregable2_api`
+- **Source code:** `/home/<usuario>/numeros-romanos-grupo16/entregable2_api`
 - **Virtualenv:** `/home/<usuario>/.virtualenvs/romanos`
 - **Force HTTPS:** actívelo.
 
@@ -151,7 +151,7 @@ fallos típicos:
 
 ```bash
 workon romanos
-cd ~/<repositorio>
+cd ~/numeros-romanos-grupo16
 git pull
 ```
 
