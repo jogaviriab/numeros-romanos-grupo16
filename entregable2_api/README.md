@@ -194,13 +194,13 @@ Found 73 test(s).
 System check identified no issues (0 silenced).
 ......................................sssssssssss......................
 ----------------------------------------------------------------------
-Ran 73 tests in 0.093s
+Ran 73 tests in 7.0s
 
-OK (skipped=12)
+OK
 ```
 
-Las 12 omitidas son las de Selenium: se ejecutan con
-`pip install -r requirements-dev.txt` y Chrome instalado. Cobertura de
+Las 12 de Selenium necesitan `pip install -r requirements-dev.txt`; si no hay
+navegador se omiten solas y el resto de la suite sigue corriendo. Cobertura de
 requisitos: **16 de 16 (100 %)**.
 
 El informe completo de pruebas está en

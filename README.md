@@ -48,7 +48,7 @@ Proyecto_Testing/
 |---|---|---|
 | Requisitos cubiertos | 16 / 16 | 16 / 16 |
 | Casos de prueba | 33 (100 % automatizados) | 73 |
-| Resultado | v1.0: 21/33 · v1.1: **33/33** | **73/73** (12 de Selenium se omiten sin navegador) |
+| Resultado | v1.0: 21/33 · v1.1: **33/33** | **73/73**, incluidas las 12 de navegador |
 | Defectos encontrados y cerrados | 5 | — |
 
 ## Cómo se conectan los dos entregables

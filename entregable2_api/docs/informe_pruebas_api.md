@@ -75,9 +75,9 @@ Además, la prueba de ida y vuelta recorre los 3999 valores del rango permitido,
 |---|---|---|---|---|---|
 | Unitario | La lógica del sistema romano, sin HTTP ni navegador. | 22 | 22 | 0 | 0 |
 | Integración (API) | Los recursos HTTP con el cliente de pruebas de Django. | 39 | 39 | 0 | 0 |
-| Extremo a extremo (UI) | La página en un navegador real, con el patrón Page Object. | 12 | 0 | 0 | 12 |
+| Extremo a extremo (UI) | La página en un navegador real, con el patrón Page Object. | 12 | 12 | 0 | 0 |
 
-**Total: 73 pruebas. Pasaron 61, fallaron 0, se omitieron 12.** Las omitidas son las de interfaz: requieren `selenium` y un navegador instalado (`pip install -r requirements-dev.txt`).
+**Total: 73 pruebas. Pasaron 73, fallaron 0, se omitieron 0.** 
 
 ## 7. Detalle de los casos de prueba
 
@@ -156,18 +156,18 @@ Además, la prueba de ida y vuelta recorre los 3999 valores del rango permitido,
 
 | Clase | Prueba | Requisitos | Qué verifica | Resultado |
 |---|---|---|---|---|
-| PruebasInterfazWeb | `test_ui01_muestra_la_bienvenida_y_las_cuatro_opciones` | RF-01 | UI-01 / RF-01. | Omitida |
-| PruebasInterfazWeb | `test_ui02_rechaza_una_opcion_que_no_existe` | RF-02 | UI-02 / RF-02. Se muestra el error y se sigue en el menú. | Omitida |
-| PruebasInterfazWeb | `test_ui03_vuelve_al_menu_despues_de_cada_opcion` | RF-15 | UI-03 / RF-15. | Omitida |
-| PruebasInterfazWeb | `test_ui04_convierte_un_entero_y_muestra_el_desglose` | RF-05, RF-13 | UI-04 / RF-05, RF-13. | Omitida |
-| PruebasInterfazWeb | `test_ui05_muestra_el_error_de_rango_y_su_regla` | RF-04 | UI-05 / RF-04. | Omitida |
-| PruebasInterfazWeb | `test_ui06_convierte_un_romano_escrito_en_minusculas` | RF-07, RF-10 | UI-06 / RF-07, RF-10. | Omitida |
-| PruebasInterfazWeb | `test_ui07_muestra_el_error_de_repeticion_excesiva` | RF-09 | UI-07 / RF-09. | Omitida |
-| PruebasInterfazWeb | `test_ui08_explica_la_forma_no_canonica` | RF-11, RF-12 | UI-08 / RF-11, RF-12. | Omitida |
-| PruebasInterfazWeb | `test_ui09_muestra_los_simbolos_y_las_formas_sustractivas` | RF-14 | UI-09 / RF-14. Siete símbolos más seis formas sustractivas. | Omitida |
-| PruebasInterfazWeb | `test_ui10_el_contador_cuenta_solo_las_conversiones_exitosas` | RF-16 | UI-10 / RF-16. | Omitida |
-| PruebasInterfazWeb | `test_ui11_al_salir_se_informa_el_total_de_conversiones` | RF-16 | UI-11 / RF-16. | Omitida |
-| PruebasInterfazWeb | `test_ui12_tras_salir_se_puede_empezar_de_nuevo` | RF-16 | UI-12 / RF-16. Salir cierra la sesión, pero no deja la página sin salida. | Omitida |
+| PruebasInterfazWeb | `test_ui01_muestra_la_bienvenida_y_las_cuatro_opciones` | RF-01 | UI-01 / RF-01. | Pasó |
+| PruebasInterfazWeb | `test_ui02_rechaza_una_opcion_que_no_existe` | RF-02 | UI-02 / RF-02. Se muestra el error y se sigue en el menú. | Pasó |
+| PruebasInterfazWeb | `test_ui03_vuelve_al_menu_despues_de_cada_opcion` | RF-15 | UI-03 / RF-15. | Pasó |
+| PruebasInterfazWeb | `test_ui04_convierte_un_entero_y_muestra_el_desglose` | RF-05, RF-13 | UI-04 / RF-05, RF-13. | Pasó |
+| PruebasInterfazWeb | `test_ui05_muestra_el_error_de_rango_y_su_regla` | RF-04 | UI-05 / RF-04. | Pasó |
+| PruebasInterfazWeb | `test_ui06_convierte_un_romano_escrito_en_minusculas` | RF-07, RF-10 | UI-06 / RF-07, RF-10. | Pasó |
+| PruebasInterfazWeb | `test_ui07_muestra_el_error_de_repeticion_excesiva` | RF-09 | UI-07 / RF-09. | Pasó |
+| PruebasInterfazWeb | `test_ui08_explica_la_forma_no_canonica` | RF-11, RF-12 | UI-08 / RF-11, RF-12. | Pasó |
+| PruebasInterfazWeb | `test_ui09_muestra_los_simbolos_y_las_formas_sustractivas` | RF-14 | UI-09 / RF-14. Siete símbolos más seis formas sustractivas. | Pasó |
+| PruebasInterfazWeb | `test_ui10_el_contador_cuenta_solo_las_conversiones_exitosas` | RF-16 | UI-10 / RF-16. | Pasó |
+| PruebasInterfazWeb | `test_ui11_al_salir_se_informa_el_total_de_conversiones` | RF-16 | UI-11 / RF-16. | Pasó |
+| PruebasInterfazWeb | `test_ui12_tras_salir_se_puede_empezar_de_nuevo` | RF-16 | UI-12 / RF-16. Salir cierra la sesión, pero no deja la página sin salida. | Pasó |
 
 ## 8. Matriz de trazabilidad
 
@@ -212,4 +212,4 @@ Observaciones anotadas como riesgo para una próxima versión:
 
 ## 11. Conclusión
 
-Se ejecutaron **73 pruebas** repartidas en tres niveles (unitario, integración de la API y extremo a extremo), que cubren los **16 de 16 requisitos** del enunciado. Pasaron 61 y se omitieron 12 por falta de navegador en el equipo de ejecución; ninguna falló. La API cumple los requisitos verificables y se considera apta para entregar.
+Se ejecutaron **73 pruebas** repartidas en tres niveles (unitario, integración de la API y extremo a extremo), que cubren los **16 de 16 requisitos** del enunciado. Pasaron 73 y se omitieron 0 por falta de navegador en el equipo de ejecución; ninguna falló. La API cumple los requisitos verificables y se considera apta para entregar.

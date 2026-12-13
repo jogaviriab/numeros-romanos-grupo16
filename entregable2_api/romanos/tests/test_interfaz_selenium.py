@@ -218,6 +218,11 @@ def _crear_driver():
 class PruebasInterfazWeb(LiveServerTestCase):
     """Pruebas de extremo a extremo sobre un navegador real."""
 
+    #: La aplicación no usa base de datos (la sesión va firmada en una cookie).
+    #: Sin esto, LiveServerTestCase intenta vaciar la base «default» al terminar
+    #: cada prueba y falla con ImproperlyConfigured, porque DATABASES está vacío.
+    databases = set()
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
