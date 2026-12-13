@@ -358,3 +358,10 @@ class PruebasInterfazWeb(BaseAPI):
         self.assertContains(respuesta, "Números romanos")
         self.assertContains(respuesta, 'id="entrada-entero"')
         self.assertContains(respuesta, 'id="entrada-romano"')
+
+    def test_api37_la_pagina_identifica_al_grupo_y_a_sus_autores(self):
+        """API-37. Un entregable sin autores no se puede calificar."""
+        respuesta = self.cliente.get("/")
+        self.assertContains(respuesta, "Grupo 16")
+        self.assertContains(respuesta, "Jorge Humberto Gaviria Botero")
+        self.assertContains(respuesta, "Emmanuel Alberto Mejía Arango")

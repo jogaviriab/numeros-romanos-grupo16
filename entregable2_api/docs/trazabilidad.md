@@ -3,7 +3,7 @@
 > Archivo generado por `herramientas/generar_informe.py` ejecutando la suite.
 > No editar a mano.
 
-Pruebas analizadas: **72**. Requisitos cubiertos: **16 de 16**.
+Pruebas analizadas: **73**. Requisitos cubiertos: **16 de 16**.
 
 | Requisito | Descripción | Pruebas | Nº | Estado |
 |---|---|---|---|---|
@@ -37,5 +37,6 @@ Verifican el contrato HTTP de la API, no una regla del dominio.
 - `PruebasContratoHTTP.test_api34_ninguna_entrada_invalida_rompe_el_servidor`
 - `PruebasContratoHTTP.test_api35_los_acentos_viajan_sin_escapar`
 - `PruebasInterfazWeb.test_api36_la_pagina_de_inicio_responde`
+- `PruebasInterfazWeb.test_api37_la_pagina_identifica_al_grupo_y_a_sus_autores`
 - `PruebasSalud.test_api01_salud_responde`
 - `PruebasSalud.test_api02_rutas_con_nombre`

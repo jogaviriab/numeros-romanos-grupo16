@@ -74,10 +74,10 @@ Además, la prueba de ida y vuelta recorre los 3999 valores del rango permitido,
 | Nivel | Qué cubre | Pruebas | Pasaron | Fallaron | Omitidas |
 |---|---|---|---|---|---|
 | Unitario | La lógica del sistema romano, sin HTTP ni navegador. | 22 | 22 | 0 | 0 |
-| Integración (API) | Los recursos HTTP con el cliente de pruebas de Django. | 38 | 38 | 0 | 0 |
+| Integración (API) | Los recursos HTTP con el cliente de pruebas de Django. | 39 | 39 | 0 | 0 |
 | Extremo a extremo (UI) | La página en un navegador real, con el patrón Page Object. | 12 | 0 | 0 | 12 |
 
-**Total: 72 pruebas. Pasaron 60, fallaron 0, se omitieron 12.** Las omitidas son las de interfaz: requieren `selenium` y un navegador instalado (`pip install -r requirements-dev.txt`).
+**Total: 73 pruebas. Pasaron 61, fallaron 0, se omitieron 12.** Las omitidas son las de interfaz: requieren `selenium` y un navegador instalado (`pip install -r requirements-dev.txt`).
 
 ## 7. Detalle de los casos de prueba
 
@@ -128,6 +128,7 @@ Además, la prueba de ida y vuelta recorre los 3999 valores del rango permitido,
 | PruebasEnteroARomano | `test_api12_devuelve_el_desglose` | RF-13 | API-12 / RF-13. | Pasó |
 | PruebasEnteroARomano | `test_api13_exige_el_campo_numero` | RF-03 | API-13 / RF-03. | Pasó |
 | PruebasInterfazWeb | `test_api36_la_pagina_de_inicio_responde` | — | API-36. | Pasó |
+| PruebasInterfazWeb | `test_api37_la_pagina_identifica_al_grupo_y_a_sus_autores` | — | API-37. Un entregable sin autores no se puede calificar. | Pasó |
 | PruebasMenu | `test_api03_el_menu_muestra_bienvenida_y_cuatro_opciones` | RF-01 | API-03 / RF-01. | Pasó |
 | PruebasMenu | `test_api04_acepta_una_opcion_valida_y_devuelve_el_menu` | RF-02, RF-15 | API-04 / RF-02, RF-15. Tras la opción se vuelve al menú principal. | Pasó |
 | PruebasMenu | `test_api05_rechaza_una_opcion_invalida` | RF-02 | API-05 / RF-02. Error y el menú se vuelve a pedir. | Pasó |
@@ -211,4 +212,4 @@ Observaciones anotadas como riesgo para una próxima versión:
 
 ## 11. Conclusión
 
-Se ejecutaron **72 pruebas** repartidas en tres niveles (unitario, integración de la API y extremo a extremo), que cubren los **16 de 16 requisitos** del enunciado. Pasaron 60 y se omitieron 12 por falta de navegador en el equipo de ejecución; ninguna falló. La API cumple los requisitos verificables y se considera apta para entregar.
+Se ejecutaron **73 pruebas** repartidas en tres niveles (unitario, integración de la API y extremo a extremo), que cubren los **16 de 16 requisitos** del enunciado. Pasaron 61 y se omitieron 12 por falta de navegador en el equipo de ejecución; ninguna falló. La API cumple los requisitos verificables y se considera apta para entregar.

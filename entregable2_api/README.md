@@ -56,7 +56,7 @@ entregable2_api/
     ├── datos_prueba.py          Datos normales, límite, negativos y de error
     ├── templates/romanos/       La página: menú y las cuatro opciones
     ├── tests/test_dominio.py    22 pruebas unitarias (caja blanca y negra)
-    ├── tests/test_api.py        38 pruebas de la API (cliente de pruebas)
+    ├── tests/test_api.py        39 pruebas de la API (cliente de pruebas)
     └── tests/test_interfaz_selenium.py   12 pruebas de interfaz (Page Object)
 ```
 
@@ -190,11 +190,11 @@ curl -X POST http://127.0.0.1:8000/api/v1/conversiones/romano-a-entero/ \
 ## 6. Resultado de la última ejecución
 
 ```
-Found 72 test(s).
+Found 73 test(s).
 System check identified no issues (0 silenced).
 ......................................sssssssssss......................
 ----------------------------------------------------------------------
-Ran 72 tests in 0.111s
+Ran 73 tests in 0.093s
 
 OK (skipped=12)
 ```

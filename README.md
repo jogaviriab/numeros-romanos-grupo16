@@ -10,7 +10,7 @@ números romanos a enteros, con su plan de pruebas y su API probada.
 | | Entregable | Qué se entrega | Evidencia de cómo se hizo |
 |---|---|---|---|
 | **#1** | Planificación del testing (Sesión 07) | [`plan_de_pruebas.md`](entregable1_plan_pruebas/plan_de_pruebas.md) — el documento del plan, 11 secciones | [el cuaderno](entregable1_plan_pruebas/Grupo16_Plan_Pruebas_Numeros_Romanos.ipynb) que lo genera, 16 secciones ejecutables |
-| **#2** | Página web + API y sus pruebas (Sesión 10) | [`entregable2_api/`](entregable2_api/) — la aplicación, más el [informe de pruebas](entregable2_api/docs/informe_pruebas_api.md) | `python manage.py test` (72 pruebas) |
+| **#2** | Página web + API y sus pruebas (Sesión 10) | [`entregable2_api/`](entregable2_api/) — la aplicación, más el [informe de pruebas](entregable2_api/docs/informe_pruebas_api.md) | `python manage.py test` (73 pruebas) |
 
 **Ningún documento está escrito a mano.** El plan lo genera la sección 15 del
 cuaderno y el informe de la API lo genera `generar_informe.py` ejecutando la
@@ -47,8 +47,8 @@ Proyecto_Testing/
 | Indicador | Entregable #1 | Entregable #2 |
 |---|---|---|
 | Requisitos cubiertos | 16 / 16 | 16 / 16 |
-| Casos de prueba | 33 (100 % automatizados) | 72 |
-| Resultado | v1.0: 21/33 · v1.1: **33/33** | **72/72** (12 de Selenium se omiten sin navegador) |
+| Casos de prueba | 33 (100 % automatizados) | 73 |
+| Resultado | v1.0: 21/33 · v1.1: **33/33** | **73/73** (12 de Selenium se omiten sin navegador) |
 | Defectos encontrados y cerrados | 5 | — |
 
 ## Cómo se conectan los dos entregables
