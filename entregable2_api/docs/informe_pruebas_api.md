@@ -75,9 +75,9 @@ Además, la prueba de ida y vuelta recorre los 3999 valores del rango permitido,
 |---|---|---|---|---|---|
 | Unitario | La lógica del sistema romano, sin HTTP ni navegador. | 22 | 22 | 0 | 0 |
 | Integración (API) | Los recursos HTTP con el cliente de pruebas de Django. | 38 | 38 | 0 | 0 |
-| Extremo a extremo (UI) | La página en un navegador real, con el patrón Page Object. | 11 | 0 | 0 | 11 |
+| Extremo a extremo (UI) | La página en un navegador real, con el patrón Page Object. | 12 | 0 | 0 | 12 |
 
-**Total: 71 pruebas. Pasaron 60, fallaron 0, se omitieron 11.** Las omitidas son las de interfaz: requieren `selenium` y un navegador instalado (`pip install -r requirements-dev.txt`).
+**Total: 72 pruebas. Pasaron 60, fallaron 0, se omitieron 12.** Las omitidas son las de interfaz: requieren `selenium` y un navegador instalado (`pip install -r requirements-dev.txt`).
 
 ## 7. Detalle de los casos de prueba
 
@@ -166,6 +166,7 @@ Además, la prueba de ida y vuelta recorre los 3999 valores del rango permitido,
 | PruebasInterfazWeb | `test_ui09_muestra_los_simbolos_y_las_formas_sustractivas` | RF-14 | UI-09 / RF-14. Siete símbolos más seis formas sustractivas. | Omitida |
 | PruebasInterfazWeb | `test_ui10_el_contador_cuenta_solo_las_conversiones_exitosas` | RF-16 | UI-10 / RF-16. | Omitida |
 | PruebasInterfazWeb | `test_ui11_al_salir_se_informa_el_total_de_conversiones` | RF-16 | UI-11 / RF-16. | Omitida |
+| PruebasInterfazWeb | `test_ui12_tras_salir_se_puede_empezar_de_nuevo` | RF-16 | UI-12 / RF-16. Salir cierra la sesión, pero no deja la página sin salida. | Omitida |
 
 ## 8. Matriz de trazabilidad
 
@@ -186,7 +187,7 @@ Además, la prueba de ida y vuelta recorre los 3999 valores del rango permitido,
 | RF-13 | Mostrar el resultado junto con su desglose como suma de valores. | `test_api12_devuelve_el_desglose`, `test_api20_devuelve_el_desglose_con_formas_sustractivas`, `test_ui04_convierte_un_entero_y_muestra_el_desglose`, `test_cp15_desglose_de_entero_y_de_romano_coinciden`, `test_cp16_el_desglose_suma_el_valor_original` | 5 | Verificado |
 | RF-14 | Mostrar los siete símbolos y las seis formas sustractivas con su valor. | `test_api22_lista_simbolos_y_formas_sustractivas`, `test_ui09_muestra_los_simbolos_y_las_formas_sustractivas`, `test_cp22_siete_simbolos_y_seis_sustractivas` | 3 | Verificado |
 | RF-15 | Volver al menú principal después de completar cada opción. | `test_api04_acepta_una_opcion_valida_y_devuelve_el_menu`, `test_api37_tras_una_conversion_el_menu_sigue_disponible`, `test_api38_tras_un_error_se_puede_reintentar`, `test_ui03_vuelve_al_menu_despues_de_cada_opcion` | 4 | Verificado |
-| RF-16 | Mostrar la cantidad de conversiones de la sesión y cerrar al elegir salir. | `test_api23_la_sesion_empieza_en_cero`, `test_api24_cada_conversion_exitosa_suma_una`, `test_api25_una_conversion_fallida_no_suma`, `test_api26_salir_informa_el_total_y_reinicia`, `test_api27_las_sesiones_son_independientes`, `test_ui10_el_contador_cuenta_solo_las_conversiones_exitosas`, `test_ui11_al_salir_se_informa_el_total_de_conversiones` | 7 | Verificado |
+| RF-16 | Mostrar la cantidad de conversiones de la sesión y cerrar al elegir salir. | `test_api23_la_sesion_empieza_en_cero`, `test_api24_cada_conversion_exitosa_suma_una`, `test_api25_una_conversion_fallida_no_suma`, `test_api26_salir_informa_el_total_y_reinicia`, `test_api27_las_sesiones_son_independientes`, `test_ui10_el_contador_cuenta_solo_las_conversiones_exitosas`, `test_ui11_al_salir_se_informa_el_total_de_conversiones`, `test_ui12_tras_salir_se_puede_empezar_de_nuevo` | 8 | Verificado |
 
 **Cobertura de requisitos: 16 de 16 (100 %).**
 
@@ -210,4 +211,4 @@ Observaciones anotadas como riesgo para una próxima versión:
 
 ## 11. Conclusión
 
-Se ejecutaron **71 pruebas** repartidas en tres niveles (unitario, integración de la API y extremo a extremo), que cubren los **16 de 16 requisitos** del enunciado. Pasaron 60 y se omitieron 11 por falta de navegador en el equipo de ejecución; ninguna falló. La API cumple los requisitos verificables y se considera apta para entregar.
+Se ejecutaron **72 pruebas** repartidas en tres niveles (unitario, integración de la API y extremo a extremo), que cubren los **16 de 16 requisitos** del enunciado. Pasaron 60 y se omitieron 12 por falta de navegador en el equipo de ejecución; ninguna falló. La API cumple los requisitos verificables y se considera apta para entregar.

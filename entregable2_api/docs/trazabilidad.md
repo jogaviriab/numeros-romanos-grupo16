@@ -3,7 +3,7 @@
 > Archivo generado por `herramientas/generar_informe.py` ejecutando la suite.
 > No editar a mano.
 
-Pruebas analizadas: **71**. Requisitos cubiertos: **16 de 16**.
+Pruebas analizadas: **72**. Requisitos cubiertos: **16 de 16**.
 
 | Requisito | Descripción | Pruebas | Nº | Estado |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@ Pruebas analizadas: **71**. Requisitos cubiertos: **16 de 16**.
 | RF-13 | Mostrar el resultado junto con su desglose como suma de valores. | `test_api12_devuelve_el_desglose`, `test_api20_devuelve_el_desglose_con_formas_sustractivas`, `test_ui04_convierte_un_entero_y_muestra_el_desglose`, `test_cp15_desglose_de_entero_y_de_romano_coinciden`, `test_cp16_el_desglose_suma_el_valor_original` | 5 | Verificado |
 | RF-14 | Mostrar los siete símbolos y las seis formas sustractivas con su valor. | `test_api22_lista_simbolos_y_formas_sustractivas`, `test_ui09_muestra_los_simbolos_y_las_formas_sustractivas`, `test_cp22_siete_simbolos_y_seis_sustractivas` | 3 | Verificado |
 | RF-15 | Volver al menú principal después de completar cada opción. | `test_api04_acepta_una_opcion_valida_y_devuelve_el_menu`, `test_api37_tras_una_conversion_el_menu_sigue_disponible`, `test_api38_tras_un_error_se_puede_reintentar`, `test_ui03_vuelve_al_menu_despues_de_cada_opcion` | 4 | Verificado |
-| RF-16 | Mostrar la cantidad de conversiones de la sesión y cerrar al elegir salir. | `test_api23_la_sesion_empieza_en_cero`, `test_api24_cada_conversion_exitosa_suma_una`, `test_api25_una_conversion_fallida_no_suma`, `test_api26_salir_informa_el_total_y_reinicia`, `test_api27_las_sesiones_son_independientes`, `test_ui10_el_contador_cuenta_solo_las_conversiones_exitosas`, `test_ui11_al_salir_se_informa_el_total_de_conversiones` | 7 | Verificado |
+| RF-16 | Mostrar la cantidad de conversiones de la sesión y cerrar al elegir salir. | `test_api23_la_sesion_empieza_en_cero`, `test_api24_cada_conversion_exitosa_suma_una`, `test_api25_una_conversion_fallida_no_suma`, `test_api26_salir_informa_el_total_y_reinicia`, `test_api27_las_sesiones_son_independientes`, `test_ui10_el_contador_cuenta_solo_las_conversiones_exitosas`, `test_ui11_al_salir_se_informa_el_total_de_conversiones`, `test_ui12_tras_salir_se_puede_empezar_de_nuevo` | 8 | Verificado |
 
 ## Pruebas de soporte (no asociadas a un requisito funcional)
 

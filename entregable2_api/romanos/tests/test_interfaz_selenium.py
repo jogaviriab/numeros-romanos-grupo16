@@ -75,6 +75,7 @@ class PaginaRomanos:
     TABLA_SIMBOLOS = (By.ID, "simbolos")
     CONTADOR = (By.ID, "contador-conversiones")
     DESPEDIDA = (By.ID, "despedida")
+    EMPEZAR_DE_NUEVO = (By.ID, "empezar-de-nuevo")
 
     def __init__(self, driver, url_base, espera=10):
         self.driver = driver
@@ -186,6 +187,13 @@ class PaginaRomanos:
     def despedida(self):
         self.espera.until(lambda d: d.find_element(*self.DESPEDIDA).text != "")
         return self.driver.find_element(*self.DESPEDIDA).text
+
+    def empezar_de_nuevo(self):
+        self.driver.find_element(*self.EMPEZAR_DE_NUEVO).click()
+        self.espera.until(
+            lambda d: d.find_element(*self.APP).get_attribute("data-listo") == "si"
+        )
+        return self.esperar_pantalla("menu")
 
 
 # --------------------------------------------------------------------------- #
@@ -318,4 +326,15 @@ class PruebasInterfazWeb(LiveServerTestCase):
         self.pagina.volver_al_menu().elegir_con_boton("4")
         self.pagina.esperar_pantalla("salir")
         self.assertIn("1 conversiones", self.pagina.despedida())
+        self.assertEqual(self.pagina.contador(), 0)
+
+    def test_ui12_tras_salir_se_puede_empezar_de_nuevo(self):
+        """UI-12 / RF-16. Salir cierra la sesión, pero no deja la página sin salida."""
+        self.pagina.elegir_con_boton("1").esperar_pantalla("entero_a_romano")
+        self.pagina.convertir_entero("2024")
+        self.pagina.esperar_contador(1)
+        self.pagina.volver_al_menu().elegir_con_boton("4")
+        self.pagina.esperar_pantalla("salir")
+        self.pagina.empezar_de_nuevo()
+        self.assertEqual(self.pagina.pantalla(), "menu")
         self.assertEqual(self.pagina.contador(), 0)

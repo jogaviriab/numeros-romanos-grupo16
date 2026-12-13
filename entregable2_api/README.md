@@ -57,7 +57,7 @@ entregable2_api/
     ├── templates/romanos/       La página: menú y las cuatro opciones
     ├── tests/test_dominio.py    22 pruebas unitarias (caja blanca y negra)
     ├── tests/test_api.py        38 pruebas de la API (cliente de pruebas)
-    └── tests/test_interfaz_selenium.py   11 pruebas de interfaz (Page Object)
+    └── tests/test_interfaz_selenium.py   12 pruebas de interfaz (Page Object)
 ```
 
 La separación en tres capas es intencional y es lo que hace la API *probable*:
@@ -190,16 +190,16 @@ curl -X POST http://127.0.0.1:8000/api/v1/conversiones/romano-a-entero/ \
 ## 6. Resultado de la última ejecución
 
 ```
-Found 71 test(s).
+Found 72 test(s).
 System check identified no issues (0 silenced).
 ......................................sssssssssss......................
 ----------------------------------------------------------------------
-Ran 71 tests in 0.122s
+Ran 72 tests in 0.111s
 
-OK (skipped=11)
+OK (skipped=12)
 ```
 
-Las 11 omitidas son las de Selenium: se ejecutan con
+Las 12 omitidas son las de Selenium: se ejecutan con
 `pip install -r requirements-dev.txt` y Chrome instalado. Cobertura de
 requisitos: **16 de 16 (100 %)**.
 
