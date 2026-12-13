@@ -74,6 +74,7 @@ class PaginaRomanos:
 
     TABLA_SIMBOLOS = (By.ID, "simbolos")
     CONTADOR = (By.ID, "contador-conversiones")
+    CONTADOR_LINEA = (By.ID, "contador-linea")
     DESPEDIDA = (By.ID, "despedida")
     EMPEZAR_DE_NUEVO = (By.ID, "empezar-de-nuevo")
 
@@ -179,6 +180,9 @@ class PaginaRomanos:
 
     def contador(self):
         return int(self.driver.find_element(*self.CONTADOR).text)
+
+    def contador_visible(self):
+        return self.driver.find_element(*self.CONTADOR_LINEA).is_displayed()
 
     def esperar_contador(self, valor):
         self.espera.until(lambda d: d.find_element(*self.CONTADOR).text == str(valor))
@@ -326,7 +330,9 @@ class PruebasInterfazWeb(LiveServerTestCase):
         self.pagina.volver_al_menu().elegir_con_boton("4")
         self.pagina.esperar_pantalla("salir")
         self.assertIn("1 conversiones", self.pagina.despedida())
-        self.assertEqual(self.pagina.contador(), 0)
+        # El contador del pie se oculta aquí: diría 0 y contradiría a la
+        # despedida, que es la que cumple el RF-16.
+        self.assertFalse(self.pagina.contador_visible())
 
     def test_ui12_tras_salir_se_puede_empezar_de_nuevo(self):
         """UI-12 / RF-16. Salir cierra la sesión, pero no deja la página sin salida."""

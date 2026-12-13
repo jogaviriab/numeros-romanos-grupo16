@@ -36,11 +36,12 @@
       padding: .55rem .7rem; font-size: 1rem; width: 100%; max-width: 16rem;
       border: 1px solid var(--borde); border-radius: 6px; background: var(--fondo); color: var(--texto);
     }
-    button {
+    button, a.boton {
       padding: .55rem 1rem; font-size: 1rem; border-radius: 6px; cursor: pointer;
       border: 1px solid var(--acento); background: var(--acento); color: #fff;
     }
-    button.secundario { background: transparent; color: var(--acento); }
+    button.secundario, a.boton { background: transparent; color: var(--acento); }
+    a.boton { display: inline-block; text-decoration: none; margin-top: .75rem; }
     .opciones { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .5rem; }
     .opciones button { width: 100%; text-align: left; background: var(--fondo); color: var(--texto); border-color: var(--borde); }
     .opciones button:hover { border-color: var(--acento); }
@@ -120,10 +121,11 @@
   <section class="panel" id="pantalla-salida" hidden>
     <h2>4) Salir</h2>
     <p class="resultado exito" id="despedida"></p>
+    <p class="regla">La sesión quedó cerrada y el contador volvió a cero.</p>
     <!-- La aplicación de consola termina al salir; en la web, el equivalente a
-         volver a ejecutarla es recargar la página. -->
-    <p class="regla">La sesión quedó cerrada.
-      <a href="/" id="empezar-de-nuevo">Empezar una sesión nueva</a>.</p>
+         volver a ejecutarla es cargar la página de nuevo, que es lo que hace
+         este enlace (con aspecto de botón, como el resto de acciones). -->
+    <a href="/" id="empezar-de-nuevo" class="boton">← Empezar una sesión nueva</a>
   </section>
 
   <!-- RF-15: volver al menú principal después de cada opción -->
@@ -132,7 +134,10 @@
   </p>
 
   <footer>
-    Conversiones realizadas en esta sesión: <strong id="contador-conversiones">0</strong>.
+    <!-- En la pantalla de salida este contador sobra: la despedida ya dice el
+         total, y el pie mostraría cero, que es lo contrario. Se oculta allí. -->
+    <span id="contador-linea">Conversiones realizadas en esta sesión:
+      <strong id="contador-conversiones">0</strong>. </span>
     Esta página consume la API en <a href="/api/v1/menu/">/api/v1/</a>.
   </footer>
 </main>
@@ -169,6 +174,8 @@ function mostrar(pantalla) {
     $(id).hidden = nombre !== pantalla;
   }
   $("boton-volver").hidden = (pantalla === "menu" || pantalla === "salir");
+  // El contador del pie contradiría a la despedida, que ya da el total.
+  $("contador-linea").hidden = (pantalla === "salir");
 }
 
 function limpiar(idResultado, idDetalle, idRegla) {
