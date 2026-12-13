@@ -1,6 +1,8 @@
-"""Pruebas de la interfaz web con Selenium (guía de la Sesión 10).
+"""Pruebas de la interfaz web con Selenium (Sesión 07: arquitectura de Selenium).
 
-Se aplican las tres ideas centrales de la guía:
+Es un nivel adicional a las pruebas de API de la guía de la Sesión 10 (ver
+``test_api.py`` y ``test_http_real.py``): comprueba que la página que consume la
+API funciona en un navegador real. Se aplican tres ideas:
 
 1. **LiveServerTestCase**: Django levanta un servidor real para que el navegador
    lo visite, en lugar de usar el cliente de pruebas.

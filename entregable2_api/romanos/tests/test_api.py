@@ -1,7 +1,9 @@
 """Pruebas de la API HTTP con el cliente de pruebas de Django.
 
-Se verifica el **contrato** de cada recurso: método, código de estado, forma del
-JSON, códigos de error y la regla (RF) que cada error reporta.
+Se verifica el **contrato** de cada recurso: método, código de estado, cabeceras,
+forma y tipos del JSON (contra un esquema), códigos de error y la regla (RF) que
+cada error reporta. Es la lista de comprobación de la guía de la Sesión 10: código
+de estado, cabeceras, estructura del cuerpo, valores y efectos en el servidor.
 
 Organización: una clase por requisito o grupo de requisitos, de modo que la
 matriz de trazabilidad del plan de pruebas se lea directamente del informe.
@@ -13,6 +15,7 @@ from django.test import Client, SimpleTestCase
 from django.urls import reverse
 
 from romanos import datos_prueba as datos
+from romanos.tests import esquemas
 
 RUTA_ENTERO = "/api/v1/conversiones/entero-a-romano/"
 RUTA_ROMANO = "/api/v1/conversiones/romano-a-entero/"
@@ -41,6 +44,7 @@ class BaseAPI(SimpleTestCase):
 
     def error_de(self, respuesta, estado=400):
         self.assertEqual(respuesta.status_code, estado)
+        self.assertEqual(respuesta["Content-Type"].split(";")[0], "application/json")
         cuerpo = respuesta.json()
         self.assertFalse(cuerpo["ok"], msg=f"Se esperaba error y llegó: {cuerpo}")
         error = cuerpo["error"]
@@ -328,6 +332,7 @@ class PruebasContratoHTTP(BaseAPI):
             {"numero": "<script>alert(1)</script>"},
             {"numero": "1; DROP TABLE usuarios"},
             {"numero": "9" * 500},
+            {"numero": "9" * 5000},       # más de 4300 dígitos: límite de Python
             {"numero": {"anidado": 1}},
             {"numero": [1, 2, 3]},
         ]
@@ -341,6 +346,11 @@ class PruebasContratoHTTP(BaseAPI):
                 respuesta = self.publicar(RUTA_ROMANO, cuerpo)
                 self.assertLess(respuesta.status_code, 500)
                 self.assertFalse(respuesta.json()["ok"])
+        # Un número JSON (sin comillas) de miles de dígitos: se envía el texto crudo.
+        crudo = '{"numero": ' + "9" * 5000 + "}"
+        respuesta = self.cliente.post(RUTA_ENTERO, data=crudo, content_type="application/json")
+        self.assertLess(respuesta.status_code, 500)
+        self.assertFalse(respuesta.json()["ok"])
 
     def test_api35_los_acentos_viajan_sin_escapar(self):
         """API-35. El JSON se serializa con ensure_ascii=False."""
@@ -359,9 +369,186 @@ class PruebasInterfazWeb(BaseAPI):
         self.assertContains(respuesta, 'id="entrada-entero"')
         self.assertContains(respuesta, 'id="entrada-romano"')
 
-    def test_api37_la_pagina_identifica_al_grupo_y_a_sus_autores(self):
-        """API-37. Un entregable sin autores no se puede calificar."""
+    def test_api39_la_pagina_identifica_al_grupo_y_a_sus_autores(self):
+        """API-39. Un entregable sin autores no se puede calificar."""
         respuesta = self.cliente.get("/")
         self.assertContains(respuesta, "Grupo 16")
         self.assertContains(respuesta, "Jorge Humberto Gaviria Botero")
         self.assertContains(respuesta, "Emmanuel Alberto Mejía Arango")
+
+
+class PruebasContratoDeEsquema(BaseAPI):
+    """Módulo 6 de la guía: el contrato completo, validado con un esquema.
+
+    Cada respuesta se compara con el esquema de ``esquemas.py``: tipos de cada
+    campo, campos obligatorios, rangos y que no sobren campos inesperados.
+    """
+
+    def afirmar_cumple(self, respuesta, esquema):
+        errores = esquemas.validar(respuesta.json(), esquema)
+        self.assertEqual(errores, [], "La respuesta no cumple el contrato:\n" + "\n".join(errores))
+
+    def test_api40_las_respuestas_correctas_cumplen_su_esquema(self):
+        """API-40 / RF-01, RF-03, RF-06, RF-13, RF-14, RF-16. Los siete recursos con éxito."""
+        casos = [
+            ("GET /salud", self.cliente.get("/api/v1/salud/"), esquemas.SALUD),
+            ("GET /menu", self.cliente.get("/api/v1/menu/"), esquemas.MENU),
+            ("POST /menu", self.publicar("/api/v1/menu/", {"opcion": "1"}), esquemas.OPCION_ELEGIDA),
+            ("GET /simbolos", self.cliente.get("/api/v1/simbolos/"), esquemas.SIMBOLOS),
+            ("entero-a-romano", self.publicar(RUTA_ENTERO, {"numero": 1990}), esquemas.ENTERO_A_ROMANO),
+            ("romano-a-entero", self.publicar(RUTA_ROMANO, {"romano": "mcmxc"}), esquemas.ROMANO_A_ENTERO),
+            ("GET /sesion", self.cliente.get("/api/v1/sesion/"), esquemas.SESION),
+            ("POST /sesion/salir", self.cliente.post("/api/v1/sesion/salir/"), esquemas.SALIDA),
+        ]
+        for nombre, respuesta, esquema in casos:
+            with self.subTest(recurso=nombre):
+                self.assertEqual(respuesta.status_code, 200)
+                self.afirmar_cumple(respuesta, esquemas.exito(esquema))
+
+    def test_api41_los_valores_limite_cumplen_el_esquema(self):
+        """API-41 / RF-04, RF-05. 1 y 3999 son los extremos del esquema (minimum/maximum)."""
+        for numero in (1, 3999):
+            with self.subTest(numero=numero):
+                respuesta = self.publicar(RUTA_ENTERO, {"numero": numero})
+                self.afirmar_cumple(respuesta, esquemas.exito(esquemas.ENTERO_A_ROMANO))
+
+    def test_api42_todo_error_cumple_el_esquema_de_error(self):
+        """API-42 / RF-02, RF-04, RF-08, RF-09, RF-12. Un error de cada tipo, mismo contrato."""
+        casos = [
+            ("opción inválida", self.publicar("/api/v1/menu/", {"opcion": "9"}), 400),
+            ("entero fuera de rango", self.publicar(RUTA_ENTERO, {"numero": 4000}), 400),
+            ("entero con letras", self.publicar(RUTA_ENTERO, {"numero": "abc"}), 400),
+            ("carácter desconocido", self.publicar(RUTA_ROMANO, {"romano": "XQV"}), 400),
+            ("repetición excesiva", self.publicar(RUTA_ROMANO, {"romano": "IIII"}), 400),
+            ("forma no canónica", self.publicar(RUTA_ROMANO, {"romano": "IC"}), 400),
+            ("campo faltante", self.publicar(RUTA_ENTERO, {}), 400),
+            ("JSON roto", self.cliente.post(RUTA_ENTERO, data="{", content_type="application/json"), 400),
+            ("número gigante", self.publicar(RUTA_ENTERO, {"numero": "9" * 5000}), 400),
+            ("tipo de contenido", self.cliente.post(RUTA_ENTERO, data="x=1",
+                                                    content_type="application/x-www-form-urlencoded"), 415),
+            ("método no permitido", self.cliente.get(RUTA_ENTERO), 405),
+            ("recurso inexistente", self.cliente.get("/api/v1/no-existe/"), 404),
+        ]
+        for nombre, respuesta, estado in casos:
+            with self.subTest(caso=nombre):
+                self.assertEqual(respuesta.status_code, estado)
+                self.afirmar_cumple(respuesta, esquemas.ERROR)
+
+    def test_api43_el_validador_detecta_un_contrato_roto(self):
+        """API-43. Prueba de la prueba: un esquema que no detecta nada no sirve de nada."""
+        rota = {"ok": True, "datos": {"entrada": 5, "entero": "5", "romano": "v",
+                                      "desglose": [], "conversiones": 1, "id": 999}}
+        errores = " | ".join(esquemas.validar(rota, esquemas.exito(esquemas.ENTERO_A_ROMANO)))
+        self.assertIn("datos.entero: se esperaba integer", errores)   # tipo: texto en vez de entero
+        self.assertIn("datos.romano: 'v' no cumple el patrón", errores)  # minúscula
+        self.assertIn("datos.desglose: tiene 0 elementos", errores)      # minItems
+        self.assertIn("falta el campo obligatorio 'desglose_texto'", errores)
+        self.assertIn("campo no permitido 'id'", errores)
+        # True no debe contar como entero.
+        self.assertNotEqual(esquemas.validar({"conversiones": True}, esquemas.SESION), [])
+        # Y un dato correcto no produce errores.
+        correcto = {"conversiones": 0}
+        self.assertEqual(esquemas.validar(correcto, esquemas.SESION), [])
+
+
+class PruebasProtocoloHTTP(BaseAPI):
+    """Cabeceras y semántica del protocolo: lo que el cliente puede esperar de HTTP."""
+
+    def test_api44_el_405_informa_los_metodos_permitidos(self):
+        """API-44. HTTP exige la cabecera Allow en un 405; el cuerpo sigue el contrato JSON."""
+        casos = [
+            ("GET", RUTA_ENTERO, "POST"), ("GET", RUTA_ROMANO, "POST"),
+            ("POST", "/api/v1/simbolos/", "GET"), ("POST", "/api/v1/salud/", "GET"),
+            ("DELETE", "/api/v1/menu/", "GET, POST"), ("PUT", "/api/v1/sesion/", "GET"),
+            ("GET", "/api/v1/sesion/salir/", "POST"),
+        ]
+        for metodo, ruta, permitidos in casos:
+            with self.subTest(peticion=f"{metodo} {ruta}"):
+                respuesta = self.cliente.generic(metodo, ruta)
+                error = self.error_de(respuesta, estado=405)
+                self.assertEqual(respuesta["Allow"], permitidos)
+                self.assertEqual(error["codigo"], "metodo_no_permitido")
+                self.assertEqual(error["detalle"]["metodo"], metodo)
+
+    def test_api45_toda_respuesta_de_error_es_json(self):
+        """API-45. 400, 404, 405 y 415 llevan Content-Type application/json, no HTML."""
+        respuestas = [
+            self.publicar(RUTA_ENTERO, {"numero": 0}),
+            self.cliente.get("/api/v1/no-existe/"),
+            self.cliente.get(RUTA_ENTERO),
+            self.cliente.post(RUTA_ENTERO, data="x", content_type="text/plain"),
+        ]
+        for respuesta in respuestas:
+            with self.subTest(estado=respuesta.status_code):
+                self.assertGreaterEqual(respuesta.status_code, 400)
+                self.assertEqual(respuesta["Content-Type"].split(";")[0], "application/json")
+                self.assertIn(b'"ok": false', respuesta.content)
+
+    def test_api46_los_campos_extra_se_ignoran(self):
+        """API-46 / RF-03, RF-06. OWASP API3: un campo no previsto no debe tener efecto."""
+        base = self.datos_de(self.publicar(RUTA_ENTERO, {"numero": 10}))
+        con_extras = self.datos_de(self.publicar(
+            RUTA_ENTERO,
+            {"numero": 10, "id": 999, "conversiones": 500, "ok": False, "romano": "ZZ", "admin": True}))
+        self.assertEqual(con_extras["romano"], "X")
+        self.assertEqual(con_extras["entero"], 10)
+        self.assertNotIn("id", con_extras)
+        self.assertNotIn("admin", con_extras)
+        # El contador no se pudo falsear: ya había una conversión (la de ``base``) y esta es la 2.
+        self.assertEqual((base["conversiones"], con_extras["conversiones"]), (1, 2))
+        otro = self.datos_de(self.publicar(RUTA_ROMANO, {"romano": "x", "entero": 1, "conversiones": 77}))
+        self.assertEqual(otro["entero"], 10)
+        self.assertEqual(otro["conversiones"], 3)
+
+    def test_api47_los_tipos_de_los_campos_son_los_documentados(self):
+        """API-47 / RF-05, RF-10. El entero es un número JSON, no un texto; el romano, un texto."""
+        deseado = self.datos_de(self.publicar(RUTA_ENTERO, {"numero": "1990"}))
+        self.assertIs(type(deseado["entero"]), int)        # aunque se envió como texto
+        self.assertIs(type(deseado["romano"]), str)
+        self.assertIs(type(deseado["conversiones"]), int)
+        self.assertIsInstance(deseado["desglose"], list)
+        for parte in deseado["desglose"]:
+            self.assertIs(type(parte["valor"]), int)
+            self.assertIs(type(parte["simbolo"]), str)
+        inverso = self.datos_de(self.publicar(RUTA_ROMANO, {"romano": "MCMXC"}))
+        self.assertIs(type(inverso["entero"]), int)
+
+    def test_api48_booleanos_y_decimales_no_son_enteros(self):
+        """API-48 / RF-04. True no debe aceptarse como 1 ni 7.0 como 7 por accidente de tipos."""
+        for valor in (True, False, 7.5, None):
+            with self.subTest(valor=valor):
+                error = self.error_de(self.publicar(RUTA_ENTERO, {"numero": valor}))
+                self.assertEqual(error["regla"], "RF-04")
+
+    def test_api49_repetir_la_misma_conversion_da_el_mismo_resultado(self):
+        """API-49 / RF-05, RF-10. Idempotencia: la conversión no depende de cuántas veces se pida."""
+        primera = self.datos_de(self.publicar(RUTA_ENTERO, {"numero": 1994}))
+        for _ in range(5):
+            repetida = self.datos_de(self.publicar(RUTA_ENTERO, {"numero": 1994}))
+            for campo in ("entrada", "entero", "romano", "desglose", "desglose_texto"):
+                self.assertEqual(repetida[campo], primera[campo], campo)
+        # Lo que sí cambia es el contador: cada éxito es una conversión más (RF-16).
+        self.assertEqual(repetida["conversiones"], 6)
+
+    def test_api50_las_consultas_no_cambian_el_estado(self):
+        """API-50 / RF-01, RF-14, RF-16. Los GET son seguros: repetirlos no altera el contador."""
+        self.publicar(RUTA_ENTERO, {"numero": 5})
+        for ruta in ("/api/v1/salud/", "/api/v1/menu/", "/api/v1/simbolos/", "/api/v1/sesion/"):
+            for _ in range(3):
+                self.assertEqual(self.cliente.get(ruta).status_code, 200)
+        self.assertEqual(self.datos_de(self.cliente.get("/api/v1/sesion/"))["conversiones"], 1)
+
+    def test_api51_los_errores_no_filtran_detalles_internos(self):
+        """API-51. Seguridad: ni trazas de Python ni rutas de archivos en los mensajes de error."""
+        respuestas = [
+            self.cliente.post(RUTA_ENTERO, data="{", content_type="application/json"),
+            self.publicar(RUTA_ENTERO, {"numero": "9" * 5000}),
+            self.publicar(RUTA_ROMANO, {"romano": "<script>"}),
+            self.cliente.get("/api/v1/no-existe/"),
+        ]
+        for respuesta in respuestas:
+            with self.subTest(estado=respuesta.status_code):
+                texto = respuesta.content.decode("utf-8")
+                for pista in ("Traceback", "File \"", ".py", "Exception", "django"):
+                    self.assertNotIn(pista, texto)
+

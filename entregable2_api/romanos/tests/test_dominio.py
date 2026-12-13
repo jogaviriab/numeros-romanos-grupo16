@@ -54,6 +54,15 @@ class PruebasValidarEntero(unittest.TestCase):
                     dominio.validar_entero(fuera)
                 self.assertEqual(capturado.exception.codigo, "fuera_de_rango")
 
+    def test_cp23_un_entero_con_miles_de_digitos_se_rechaza_sin_romper(self):
+        """CP-23 / RF-04. Python no convierte cadenas de más de 4300 dígitos."""
+        for texto in ("9" * 5000, "-" + "9" * 5000):
+            with self.subTest(digitos=len(texto)):
+                with self.assertRaises(ErrorRomano) as capturado:
+                    dominio.validar_entero(texto)
+                self.assertEqual(capturado.exception.codigo, "fuera_de_rango")
+                self.assertEqual(capturado.exception.regla, "RF-04")
+
 
 class PruebasEnteroARomano(unittest.TestCase):
     """RF-05: conversión de mayor a menor con las seis formas sustractivas."""
@@ -143,6 +152,15 @@ class PruebasValidarRomano(unittest.TestCase):
         detalle = capturado.exception.detalle
         self.assertEqual(detalle["valor"], 99)
         self.assertEqual(detalle["forma_correcta"], "XCIX")
+
+    def test_cp24_la_i_turca_sin_punto_no_se_convierte_en_i(self):
+        """CP-24 / RF-07, RF-08. ``"ı".upper()`` es "I" en Python; aquí no debe serlo."""
+        with self.assertRaises(ErrorRomano) as capturado:
+            dominio.validar_romano("ı")
+        self.assertEqual(capturado.exception.codigo, "caracter_desconocido")
+        self.assertEqual(capturado.exception.detalle["caracter"], "ı")
+        # Las letras ASCII en minúscula siguen funcionando (RF-07).
+        self.assertEqual(dominio.validar_romano("mcmxc"), "MCMXC")
 
 
 class PruebasDesglose(unittest.TestCase):

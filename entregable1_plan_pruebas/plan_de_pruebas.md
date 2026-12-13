@@ -27,7 +27,9 @@ Este plan describe las pruebas de la aplicación Números romanos, que convierte
 
 **Dentro del alcance:** Menú y navegación; Validación del entero; Conversión de entero a romano; Validación del romano; Conversión de romano a entero; Desglose y tabla de símbolos; Contador de la sesión.
 
-**Fuera del alcance:** Números mayores que 3999; Notación con barra superior (vinculum); Interfaz gráfica de escritorio; Rendimiento con miles de usuarios; Guardar el historial en disco; Pruebas de seguridad de red y datos personales; Traducción a otros idiomas.
+**Fuera del alcance:** Números mayores que 3999; Notación con barra superior (vinculum); Interfaz gráfica de escritorio; Teclado y pantalla reales (input y print); Rendimiento con miles de usuarios; Guardar el historial en disco; Pruebas de seguridad de red y datos personales; Traducción a otros idiomas.
+
+**Supuestos:** la aplicación ignora los espacios al inicio y al final de lo que escribe el usuario; solo las letras ASCII se pasan a mayúscula (RF-07); la interacción con `input()` y `print()` se simula y se prueba la lógica, no la terminal.
 
 ## 2. Objetivos de prueba
 
@@ -124,7 +126,7 @@ Fuente: generador con semilla fija (2026), tabla de referencia de 23 pares escri
 
 ## 8. Automatización
 
-Herramienta: unittest. Se automatizaron 33 de 33 casos (100 %). Las mismas pruebas se usan para la regresión de cada versión. La API del Entregable #2 añade 66 pruebas más con el cliente de pruebas de Django y Selenium.
+Herramienta: unittest. Se automatizaron 33 de 33 casos (100 %). Las mismas pruebas se usan para la regresión de cada versión. La API del Entregable #2 añade 93 pruebas más (24 unitarias, 51 de la API con el cliente de Django, 6 por HTTP real y 12 de interfaz con Selenium).
 
 ## 9. Riesgos y problemas
 

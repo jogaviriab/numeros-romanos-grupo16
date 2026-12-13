@@ -155,7 +155,18 @@ def validar_entero(valor) -> int:
                 "RF-04",
                 {"recibido": texto},
             )
-        numero = int(texto)
+        try:
+            numero = int(texto)
+        except ValueError:
+            # Python se niega a convertir cadenas de más de 4300 dígitos. Un entero
+            # así de grande es, sin discusión, mayor que 3999.
+            raise ErrorRomano(
+                "fuera_de_rango",
+                f"El número debe estar entre {MINIMO} y {MAXIMO}. "
+                "El valor escrito tiene demasiados dígitos.",
+                "RF-04",
+                {"digitos": len(texto), "minimo": MINIMO, "maximo": MAXIMO},
+            ) from None
     else:
         raise ErrorRomano(
             "tipo_invalido",
@@ -202,7 +213,13 @@ def desglose_de_entero(numero: int) -> list[dict]:
 # --------------------------------------------------------------------------- #
 
 def normalizar_romano(texto: str) -> str:
-    """Pasa el número romano a mayúsculas y quita espacios sobrantes (RF-07)."""
+    """Pasa el número romano a mayúsculas y quita espacios sobrantes (RF-07).
+
+    Solo se convierten a mayúscula las letras ASCII. ``str.upper()`` también
+    transforma letras de otros alfabetos y una de ellas, la «ı» (i turca sin
+    punto), pasaría a ser una «I» válida aunque el enunciado rechaza «cualquier
+    otro carácter».
+    """
     if not isinstance(texto, str):
         raise ErrorRomano(
             "tipo_invalido",
@@ -210,7 +227,7 @@ def normalizar_romano(texto: str) -> str:
             "RF-06",
             {"recibido": repr(texto)},
         )
-    return texto.strip().upper()
+    return "".join(c.upper() if c.isascii() else c for c in texto.strip())
 
 
 def _verificar_caracteres(texto: str) -> None:

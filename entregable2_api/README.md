@@ -55,18 +55,21 @@ entregable2_api/
     ├── urls.py                  Rutas de /api/v1/
     ├── datos_prueba.py          Datos normales, límite, negativos y de error
     ├── templates/romanos/       La página: menú y las cuatro opciones
-    ├── tests/test_dominio.py    22 pruebas unitarias (caja blanca y negra)
-    ├── tests/test_api.py        39 pruebas de la API (cliente de pruebas)
+    ├── tests/test_dominio.py    24 pruebas unitarias (caja blanca y negra)
+    ├── tests/test_api.py        51 pruebas de la API (cliente de pruebas de Django)
+    ├── tests/esquemas.py        El contrato como esquemas JSON y su validador
+    ├── tests/test_http_real.py  6 pruebas por HTTP real (servidor + urllib)
     └── tests/test_interfaz_selenium.py   12 pruebas de interfaz (Page Object)
 ```
 
 La separación en tres capas es intencional y es lo que hace la API *probable*:
 `dominio.py` se prueba sin levantar nada, `views.py` se prueba con el cliente de
-Django sin navegador, y la página se prueba con Selenium.
+Django sin navegador, se repite una muestra por HTTP real (servidor y cliente
+`urllib`), y la página se prueba con Selenium.
 
 ## 3. Contrato de la API
 
-Base: `/api/v1/`. Todo entra y sale como `application/json; charset=utf-8`.
+Base: `/api/v1/`. Todo entra y sale como `application/json`, también los errores (400, 404, 405, 415).
 
 **Éxito**
 
@@ -138,7 +141,7 @@ curl -X POST http://127.0.0.1:8000/api/v1/conversiones/romano-a-entero/ \
 |---|---|---|---|
 | `opcion_invalida` | 400 | RF-02 | La opción no está en el menú |
 | `tipo_invalido` | 400 | RF-04 / RF-06 | Decimales, letras, `null`, listas, booleanos |
-| `fuera_de_rango` | 400 | RF-04 | Fuera de 1…3999 (incluye el 0) |
+| `fuera_de_rango` | 400 | RF-04 | Fuera de 1…3999 (incluye el 0 y los números de miles de dígitos) |
 | `vacio` | 400 | RF-06 | No se escribió ningún número romano |
 | `caracter_desconocido` | 400 | RF-08 | Un carácter distinto de I V X L C D M |
 | `repeticion_excesiva` | 400 | RF-09 | I/X/C/M más de 3 seguidas, V/L/D repetidos |
@@ -147,7 +150,7 @@ curl -X POST http://127.0.0.1:8000/api/v1/conversiones/romano-a-entero/ \
 | `json_invalido` / `peticion_invalida` | 400 | API | Cuerpo roto o que no es un objeto |
 | `tipo_de_contenido_invalido` | 415 | API | El cuerpo no viene como JSON |
 | `recurso_no_encontrado` | 404 | API | Ruta inexistente |
-| — | 405 | API | Método no permitido en ese recurso |
+| `metodo_no_permitido` | 405 | API | Método no permitido; la cabecera `Allow` lista los permitidos |
 
 ## 4. Decisiones de diseño que afectan las pruebas
 
@@ -167,7 +170,16 @@ curl -X POST http://127.0.0.1:8000/api/v1/conversiones/romano-a-entero/ \
 6. **Sin base de datos.** Nada que persistir; evita migraciones y hace que las
    pruebas sean `SimpleTestCase`, es decir, instantáneas. También simplifica el
    despliegue: basta un proceso WSGI.
-7. **La página marca su estado en el DOM.** `data-pantalla` en `#app`,
+7. **Todo error es JSON, incluso el 405.** `require_http_methods` de Django
+   responde 405 con cuerpo vacío y `text/html`; el decorador `metodos_permitidos`
+   de `views.py` devuelve el mismo sobre de error que el resto y la cabecera
+   `Allow` que HTTP exige.
+8. **Números enormes.** Python se niega a convertir cadenas de más de 4300
+   dígitos; esos casos se rechazan con 400 (`fuera_de_rango` o
+   `peticion_invalida`) en lugar de dejar escapar la excepción como un 500.
+9. **Solo las letras ASCII se pasan a mayúscula** (RF-07): `str.upper()` convierte
+   la «ı» turca en «I», y el enunciado rechaza «cualquier otro carácter».
+10. **La página marca su estado en el DOM.** `data-pantalla` en `#app`,
    `data-estado` y `data-regla` en cada resultado. Así las pruebas con Selenium
    esperan un cambio de atributo en vez de usar `sleep`, y verifican *qué regla*
    se incumplió sin depender del texto del mensaje.
@@ -183,24 +195,30 @@ curl -X POST http://127.0.0.1:8000/api/v1/conversiones/romano-a-entero/ \
 | Prueba de propiedad / ida y vuelta | `test_cp17`, `test_cp18` | `romano_a_entero(entero_a_romano(n)) == n` para los 3999 valores |
 | Caja blanca | `test_cp13` | Llama a `_verificar_repeticiones` para cubrir cada rama |
 | Caja negra de contrato | `PruebasContratoHTTP` | Métodos, 404, 405, 415, JSON roto |
-| Pruebas negativas / robustez | `test_api34` | Inyección, cadenas enormes, tipos inesperados: nunca 5xx |
+| Contrato con esquemas (Sesión 10, módulo 6) | `esquemas.py`, `PruebasContratoDeEsquema` | Cada respuesta correcta y cada error se valida contra su esquema; el validador se prueba a sí mismo (`test_api43`) |
+| Cabeceras y semántica HTTP | `PruebasProtocoloHTTP` | `Allow` en todo 405, errores en JSON, GET sin efectos (`test_api44`, `test_api45`, `test_api50`) |
+| Seguridad de API (OWASP API3) | `test_api46` | `{"numero": 10, "id": 999, "conversiones": 500}`: los campos no previstos se ignoran |
+| Idempotencia | `test_api49`, `test_api50` | La misma petición repetida da el mismo resultado |
+| Pruebas negativas / robustez | `test_api34`, `test_api51`, `test_cp23` | Inyección, cadenas y números JSON de 5000 dígitos, tipos inesperados: nunca 5xx ni trazas |
+| API por HTTP real | `test_http_real.py` | Servidor en un puerto libre y cliente `urllib`: cabeceras y estados tal como salen por la red |
 | Extremo a extremo (E2E) | `test_interfaz_selenium.py` | Navegador real, esperas explícitas, Page Object |
 | Regresión | Toda la suite | Se vuelve a ejecutar completa ante cada cambio |
 
 ## 6. Resultado de la última ejecución
 
 ```
-Found 73 test(s).
+Found 93 test(s).
 System check identified no issues (0 silenced).
-.........................................................................
+.............................................................................................
 ----------------------------------------------------------------------
-Ran 73 tests in 6.993s
+Ran 93 tests in 10.474s
 
 OK
 ```
 
-Las 12 de Selenium necesitan `pip install -r requirements-dev.txt`; si no hay
-navegador se omiten solas y el resto de la suite sigue corriendo. Cobertura de
+Esto es con Chrome instalado y `pip install -r requirements-dev.txt`. Sin
+navegador (o con `--exclude-tag=selenium`) corren 81 pruebas, todas correctas; las 12
+de Selenium se omiten y la corrida termina con `OK (skipped=12)`. Cobertura de
 requisitos: **16 de 16 (100 %)**.
 
 El informe completo de pruebas está en

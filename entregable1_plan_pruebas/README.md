@@ -39,7 +39,8 @@ jupyter notebook Grupo16_Plan_Pruebas_Numeros_Romanos.ipynb
 ```
 
 Ejecutar todas las celdas en orden. Al terminar, el cuaderno escribe
-`plan_de_pruebas.md` en esta carpeta. Funciona también en Google Colab. Solo usa
+`plan_de_pruebas.md` en esta carpeta. El cuaderno que se entrega **ya está
+ejecutado y guarda sus resultados**, de modo que se puede leer sin correrlo. Funciona también en Google Colab. Solo usa
 la biblioteca estándar de Python: `pandas` y `matplotlib` son opcionales y, si
 no están, las tablas salen en texto y el Gantt en ASCII.
 
@@ -47,9 +48,9 @@ no están, las tablas salen en texto y el Gantt en ASCII.
 
 | § | Sección | Qué produce |
 |---|---|---|
-| 1 | Introducción y sistema bajo prueba | 16 requisitos (RF-01…RF-16), 8 críticos; versión 1.0 con defectos sembrados |
+| 1 | Introducción y sistema bajo prueba | 16 requisitos (RF-01…RF-16), 8 críticos, los supuestos del equipo; versión 1.0 con defectos sembrados |
 | 2 | Objetivos de prueba | 7 objetivos generales convertidos en objetivos medibles |
-| 3 | Alcance | 7 funcionalidades dentro, 7 fuera, con justificación |
+| 3 | Alcance | 7 funcionalidades dentro, 8 fuera, con justificación |
 | 4 | Enfoque | Los 7 enfoques, y una comparación caja negra / caja blanca sobre RF-05 |
 | 5 | Análisis de riesgos (FMEA) | 9 modos de fallo con S, O, D y RPN |
 | 6 | Recursos y estimación | Bottom-up (68 h) y PERT (68,3 h); presupuesto |

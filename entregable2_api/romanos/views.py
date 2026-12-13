@@ -24,6 +24,7 @@ Códigos de estado usados:
 
 from __future__ import annotations
 
+import functools
 import json
 
 from django.http import JsonResponse
@@ -91,6 +92,15 @@ def _leer_cuerpo(request):
             {"detalle": str(exc)},
             estado=400,
         )
+    except ValueError:
+        # JSON bien formado con un número de más de 4300 dígitos: Python se niega
+        # a convertirlo. Es una entrada inválida, no un error del servidor.
+        return None, _error(
+            "peticion_invalida",
+            "El cuerpo contiene un número con demasiados dígitos.",
+            "API",
+            estado=400,
+        )
     if not isinstance(cuerpo, dict):
         return None, _error(
             "peticion_invalida",
@@ -100,6 +110,37 @@ def _leer_cuerpo(request):
             estado=400,
         )
     return cuerpo, None
+
+
+def metodos_permitidos(*metodos):
+    """Como ``require_http_methods``, pero el 405 sigue el contrato JSON de la API.
+
+    ``require_http_methods`` responde con un cuerpo vacío y ``text/html``, lo que
+    rompe la promesa de que toda respuesta de la API es JSON. Aquí se devuelve el
+    mismo sobre de error de las demás respuestas y la cabecera ``Allow`` que exige
+    HTTP (RFC 9110) para un 405.
+    """
+    permitidos = [metodo.upper() for metodo in metodos]
+
+    def decorador(vista):
+        @functools.wraps(vista)
+        def envoltura(request, *args, **kwargs):
+            if request.method not in permitidos:
+                respuesta = _error(
+                    "metodo_no_permitido",
+                    f"El método {request.method} no está permitido en este recurso. "
+                    f"Use: {', '.join(permitidos)}.",
+                    "API",
+                    {"metodo": request.method, "permitidos": permitidos},
+                    estado=405,
+                )
+                respuesta["Allow"] = ", ".join(permitidos)
+                return respuesta
+            return vista(request, *args, **kwargs)
+
+        return envoltura
+
+    return decorador
 
 
 def _campo_obligatorio(cuerpo: dict, nombre: str, regla: str):
@@ -118,20 +159,22 @@ def _campo_obligatorio(cuerpo: dict, nombre: str, regla: str):
 # Recursos
 # --------------------------------------------------------------------------- #
 
-@require_http_methods(["GET"])
+@csrf_exempt
+@metodos_permitidos("GET")
 def salud(request):
     """Comprobación rápida de que el servicio responde."""
     return _ok({"servicio": "numeros-romanos", "version": "1.0", "estado": "activo"})
 
 
-@require_http_methods(["GET"])
+@csrf_exempt
+@metodos_permitidos("GET")
 def simbolos(request):
     """RF-14: los siete símbolos y las seis formas sustractivas."""
     return _ok(servicios.ver_simbolos())
 
 
 @csrf_exempt
-@require_http_methods(["GET", "POST"])
+@metodos_permitidos("GET", "POST")
 def menu(request):
     """RF-01 (GET: bienvenida y menú) y RF-02/RF-15 (POST: elegir una opción)."""
     if request.method == "GET":
@@ -150,7 +193,7 @@ def menu(request):
 
 
 @csrf_exempt
-@require_http_methods(["POST"])
+@metodos_permitidos("POST")
 def entero_a_romano(request):
     """RF-03, RF-04, RF-05 y RF-13."""
     cuerpo, fallo = _leer_cuerpo(request)
@@ -166,7 +209,7 @@ def entero_a_romano(request):
 
 
 @csrf_exempt
-@require_http_methods(["POST"])
+@metodos_permitidos("POST")
 def romano_a_entero(request):
     """RF-06 a RF-13."""
     cuerpo, fallo = _leer_cuerpo(request)
@@ -181,21 +224,22 @@ def romano_a_entero(request):
         return _error_de_dominio(exc)
 
 
-@require_http_methods(["GET"])
+@csrf_exempt
+@metodos_permitidos("GET")
 def sesion(request):
     """Cuántas conversiones lleva la sesión actual (apoyo a RF-16)."""
     return _ok({"conversiones": servicios.conversiones_realizadas(request.session)})
 
 
 @csrf_exempt
-@require_http_methods(["POST"])
+@metodos_permitidos("POST")
 def salir(request):
     """RF-16: informa el total de conversiones y reinicia el contador."""
     return _ok(servicios.salir(request.session))
 
 
 # --------------------------------------------------------------------------- #
-# Interfaz web (se usa en las pruebas con Selenium de la Sesión 10)
+# Interfaz web (se usa en las pruebas con Selenium de la Sesión 07)
 # --------------------------------------------------------------------------- #
 
 @require_http_methods(["GET"])

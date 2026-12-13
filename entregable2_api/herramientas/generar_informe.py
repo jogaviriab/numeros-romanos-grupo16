@@ -67,7 +67,12 @@ NIVELES = {
     ),
     "romanos.tests.test_api": (
         "Integración (API)",
-        "Los recursos HTTP con el cliente de pruebas de Django.",
+        "Los recursos HTTP con el cliente de pruebas de Django: estado, cabeceras, "
+        "esquema del cuerpo, valores y efectos en la sesión.",
+    ),
+    "romanos.tests.test_http_real": (
+        "API por HTTP real",
+        "Un servidor escuchando en un puerto y un cliente `urllib`, como lo vería un tercero.",
     ),
     "romanos.tests.test_interfaz_selenium": (
         "Extremo a extremo (UI)",
@@ -97,13 +102,32 @@ TECNICAS = [
     ("Caja negra de contrato",
      "Métodos no permitidos, 404, 415, JSON roto y cuerpos que no son objetos.",
      "`PruebasContratoHTTP`"),
+    ("Contrato con esquemas (Sesión 10, módulo 6)",
+     "Cada respuesta, correcta o de error, se valida contra un esquema JSON: tipos, campos "
+     "obligatorios, rangos y ausencia de campos sobrantes. El validador se prueba a sí mismo.",
+     "`PruebasContratoDeEsquema`, `esquemas.py`"),
+    ("Cabeceras y semántica HTTP",
+     "`Allow` en todo 405, `Content-Type: application/json` también en los errores, GET sin "
+     "efectos sobre el estado.",
+     "`test_api44`, `test_api45`, `test_api50`"),
     ("Pruebas negativas y de robustez",
-     "Inyección, cadenas enormes y tipos inesperados: ninguna respuesta 5xx.",
-     "`test_api34`"),
+     "Inyección, cadenas enormes (500 y 5000 dígitos), números JSON gigantes y tipos "
+     "inesperados: ninguna respuesta 5xx y ninguna traza filtrada.",
+     "`test_api34`, `test_api51`, `test_cp23`"),
+    ("Seguridad de API (OWASP API3)",
+     "Campos no previstos (`id`, `conversiones`, `admin`) enviados por el cliente se ignoran.",
+     "`test_api46`"),
+    ("Idempotencia",
+     "La misma petición repetida da el mismo resultado; las consultas no alteran el contador.",
+     "`test_api49`, `test_api50`"),
+    ("Pruebas por HTTP real",
+     "Servidor de pruebas de Django en un puerto libre y cliente `urllib`: cabeceras y "
+     "códigos de estado tal como salen por la red.",
+     "`test_http_real.py`"),
     ("Pruebas de estado / sesión",
      "El contador solo avanza con conversiones exitosas y no se comparte entre clientes.",
      "`PruebasSesion`"),
-    ("Extremo a extremo con Page Object",
+    ("Extremo a extremo con Page Object (Sesión 07)",
      "Navegador real, esperas explícitas sobre atributos del DOM, sin `sleep`.",
      "`test_interfaz_selenium.py`"),
     ("Regresión",
@@ -300,16 +324,43 @@ def construir_informe(pruebas, resultado):
         f"({100 * cubiertos / len(REQUISITOS):.0f} %).**",
 
         "## 9. Hallazgos",
-        "Durante el desarrollo de la API no se registraron defectos abiertos: los cinco "
-        "defectos del proyecto se encontraron y cerraron en el Entregable #1, sobre la versión "
-        "de consola, y la lógica que aquí se expone es la versión 1.1 ya verificada.",
+        "Los cinco defectos del Entregable #1 se encontraron y cerraron sobre la versión de "
+        "consola. Al probar la API como cliente externo (Sesión 10) aparecieron **cuatro "
+        "defectos más, ya corregidos y con su prueba de regresión**:",
+        md_tabla(["#", "Defecto", "Cómo se encontró", "Corrección", "Prueba"], [
+            ["A-1", "Un número de más de 4300 dígitos (en texto o como número JSON) producía "
+                    "HTTP 500: Python se niega a convertirlo y la excepción no se capturaba.",
+             "Entrada hostil de 5000 dígitos desde `Invoke-WebRequest`.",
+             "`validar_entero` y `_leer_cuerpo` responden 400.",
+             "`test_cp23`, `test_api34`, `test_http05`"],
+            ["A-2", "`'ı'` (i turca sin punto) se aceptaba como la letra `I`, porque "
+                    "`str.upper()` la convierte.",
+             "Sondeo exploratorio de caracteres Unicode.",
+             "La normalización pasa a mayúsculas solo las letras ASCII.",
+             "`test_cp24`"],
+            ["A-3", "Un 405 devolvía cuerpo vacío y `text/html`, contra la promesa de que toda "
+                    "respuesta es JSON.",
+             "Revisión de cabeceras de las respuestas de error.",
+             "Decorador `metodos_permitidos`: JSON de error y cabecera `Allow`.",
+             "`test_api44`, `test_api45`, `test_http04`"],
+            ["A-4", "Con un navegador instalado, las 12 pruebas de Selenium terminaban con "
+                    "`ImproperlyConfigured` al vaciar una base de datos inexistente. Sin "
+                    "navegador se omitían y nadie lo notaba.",
+             "Ejecución completa en una máquina con Chrome.",
+             "`databases = set()` en la clase de pruebas de interfaz.",
+             "Las 12 pruebas `test_ui01`…`test_ui12`"],
+        ]),
         "Observaciones anotadas como riesgo para una próxima versión:",
         "1. La validación del entero usa `\\d` en su expresión regular, que en Python acepta "
         "dígitos de cualquier alfabeto; `'१९९०'` se interpreta como 1990. No incumple ningún "
-        "requisito escrito, pero convendría usar `[0-9]`.",
+        "requisito escrito y se documenta como supuesto, pero convendría usar `[0-9]`.",
         "2. Los recursos de la API están marcados con `csrf_exempt` para poder consumirlos con "
         "`curl` y desde las pruebas. Es aceptable porque no hay autenticación ni datos "
         "personales, pero habría que revisarlo si la aplicación creciera.",
+        "3. No se mide el tiempo de respuesta: el enunciado no fija ningún umbral y, según la "
+        "guía de la Sesión 10, una medida sin requisito solo produce pruebas frágiles.",
+        "4. No hay pruebas de autenticación ni autorización (códigos 401/403) porque la "
+        "aplicación no tiene usuarios; está declarado fuera del alcance.",
 
         "## 10. Criterios de aceptación",
         md_tabla(["Criterio", "Meta", "Valor obtenido", "¿Cumple?"], [
